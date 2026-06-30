@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Universal Calendar</title>
+
+<style>
+
+body {
+
+background:#0a0a0a;
+color:white;
+font-family:Arial;
+text-align:center;
+margin-top:100px;
+
+}
+
+#main {
+
+font-size:60px;
+line-height:1.4;
+
+}
+
+.small {
+
+color:gray;
+font-size:24px;
+margin-top:20px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Universal Calendar</h1>
+
+<div id="main"></div>
+
+<div class="small" id="earth"></div>
+
+<script>
+
+const START_DATE = new Date("2026-06-29T00:00:00Z");
+
+// Age of universe in YOUR system
+const BIG_BANG_YEARS = 14505508800;
+
+const SECONDS_PER_MINUTE = 100;
+const SECONDS_PER_HOUR = 5000;
+const SECONDS_PER_CYCLE = 100000;
+const SECONDS_PER_YEAR = 30000000;
+
+const YEARS_PER_COSMOS = 1000000;
+
+function updateClock() {
+
+    const now = new Date();
+
+    const totalSeconds =
+        Math.floor((now - START_DATE) / 1000);
+
+    const totalYears =
+        BIG_BANG_YEARS +
+        Math.floor(totalSeconds / SECONDS_PER_YEAR);
+
+    const cosmos =
+        Math.floor(totalYears / YEARS_PER_COSMOS);
+
+    const yearInsideCosmos =
+        (totalYears % YEARS_PER_COSMOS) + 1;
+
+    let secondsInsideYear =
+        totalSeconds % SECONDS_PER_YEAR;
+
+    const cycle =
+        Math.floor(
+            secondsInsideYear / SECONDS_PER_CYCLE
+        ) + 1;
+
+    secondsInsideYear %= SECONDS_PER_CYCLE;
+
+    const hour =
+        Math.floor(
+            secondsInsideYear / SECONDS_PER_HOUR
+        );
+
+    secondsInsideYear %= SECONDS_PER_HOUR;
+
+    const minute =
+        Math.floor(
+            secondsInsideYear / SECONDS_PER_MINUTE
+        );
+
+    const second =
+        secondsInsideYear % SECONDS_PER_MINUTE;
+
+    document.getElementById("main").innerHTML =
+
+    `
+    Cosmos ${cosmos}<br>
+
+    Year ${yearInsideCosmos}<br>
+
+    Cycle ${cycle}<br>
+
+    ${hour}:${String(minute).padStart(2,"0")}:${String(second).padStart(2,"0")}
+    `;
+
+    document.getElementById("earth").innerHTML =
+
+    `Earth time:<br>${now.toUTCString()}`;
+
+}
+
+updateClock();
+
+setInterval(updateClock,1000);
+
+</script>
+
+</body>
+
+</html>
