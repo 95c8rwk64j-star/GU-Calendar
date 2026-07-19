@@ -1,127 +1,218 @@
 <!DOCTYPE html>
-
 <html>
 
 <head>
-
-<title>Universal Calendar</title>
+<meta charset="UTF-8">
+<title>Universal Calendar MK II</title>
 
 <style>
-
-body {
-
-background:#0a0a0a;
-color:white;
-font-family:Arial;
-text-align:center;
-margin-top:100px;
-
+body{
+    background:#0a0a0a;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    margin:40px;
 }
 
-#main {
-
-font-size:60px;
-line-height:1.4;
-
+h1{
+    margin-bottom:40px;
 }
 
-.small {
-
-color:gray;
-font-size:24px;
-margin-top:20px;
-
+.section{
+    margin:35px auto;
+    max-width:500px;
+    border:1px solid #333;
+    border-radius:12px;
+    padding:20px;
+    background:#111;
 }
 
+.title{
+    color:#8aaeff;
+    font-size:22px;
+    margin-bottom:15px;
+}
+
+.big{
+    font-size:46px;
+    line-height:1.4;
+}
+
+.small{
+    color:#999;
+    font-size:22px;
+}
 </style>
 
 </head>
 
 <body>
 
-<h1>Universal Calendar</h1>
+<h1>Universal Calendar MK II</h1>
 
-<div id="main"></div>
+<div class="section">
+<div class="title">UNIVERSAL DATE</div>
+<div class="big" id="date"></div>
+</div>
 
+<div class="section">
+<div class="title">LOCAL (EARTH)</div>
+<div class="big" id="local"></div>
+</div>
+
+<div class="section">
+<div class="title">UNIVERSAL</div>
+<div class="big" id="universal"></div>
+</div>
+
+<div class="section">
+<div class="title">EARTH TIME (MOSCOW)</div>
 <div class="small" id="earth"></div>
+</div>
 
 <script>
 
+//=====================
+// SETTINGS
+//=====================
+
+// Beginning of GU calendar
 const START_DATE = new Date("2026-06-29T00:00:00Z");
 
-// Age of universe in YOUR system
+// Universe age in GU years
 const BIG_BANG_YEARS = 14505508800;
 
+// GU units
 const SECONDS_PER_MINUTE = 100;
+const MINUTES_PER_HOUR = 50;
 const SECONDS_PER_HOUR = 5000;
-const SECONDS_PER_CYCLE = 100000;
-const SECONDS_PER_YEAR = 30000000;
 
+const SECONDS_PER_YEAR = 30000000;
 const YEARS_PER_COSMOS = 1000000;
 
-function updateClock() {
+// Universal cycle
+const UNIVERSAL_CYCLE_SECONDS = 100000;
+
+// Earth local cycle (1 Earth day)
+const LOCAL_CYCLE_SECONDS = 86400;
+
+
+//=====================
+
+function pad(n){
+    return String(n).padStart(2,"0");
+}
+
+function update(){
 
     const now = new Date();
 
     const totalSeconds =
-        Math.floor((now - START_DATE) / 1000);
+        Math.floor((now-START_DATE)/1000);
+
+    //=====================
+    // Universe Date
+    //=====================
 
     const totalYears =
         BIG_BANG_YEARS +
-        Math.floor(totalSeconds / SECONDS_PER_YEAR);
+        Math.floor(totalSeconds/SECONDS_PER_YEAR);
 
     const cosmos =
-        Math.floor(totalYears / YEARS_PER_COSMOS);
+        Math.floor(totalYears/YEARS_PER_COSMOS);
 
-    const yearInsideCosmos =
-        (totalYears % YEARS_PER_COSMOS) + 1;
+    const year =
+        totalYears%YEARS_PER_COSMOS;
 
-    let secondsInsideYear =
-        totalSeconds % SECONDS_PER_YEAR;
+    document.getElementById("date").innerHTML=
+`
+Cosmos ${cosmos}<br>
+Year ${year}
+`;
 
-    const cycle =
-        Math.floor(
-            secondsInsideYear / SECONDS_PER_CYCLE
-        ) + 1;
 
-    secondsInsideYear %= SECONDS_PER_CYCLE;
 
-    const hour =
-        Math.floor(
-            secondsInsideYear / SECONDS_PER_HOUR
-        );
+    //=====================
+    // LOCAL EARTH
+    //=====================
 
-    secondsInsideYear %= SECONDS_PER_HOUR;
+    let localSeconds =
+        totalSeconds%LOCAL_CYCLE_SECONDS;
 
-    const minute =
-        Math.floor(
-            secondsInsideYear / SECONDS_PER_MINUTE
-        );
+    const localCycle =
+        Math.floor(totalSeconds/LOCAL_CYCLE_SECONDS)+1;
 
-    const second =
-        secondsInsideYear % SECONDS_PER_MINUTE;
+    const localHour =
+        Math.floor(localSeconds/SECONDS_PER_HOUR);
 
-    document.getElementById("main").innerHTML =
+    localSeconds%=SECONDS_PER_HOUR;
 
-    `
-    Cosmos ${cosmos}<br>
+    const localMinute =
+        Math.floor(localSeconds/SECONDS_PER_MINUTE);
 
-    Year ${yearInsideCosmos}<br>
+    const localSecond =
+        localSeconds%SECONDS_PER_MINUTE;
 
-    Cycle ${cycle}<br>
+    document.getElementById("local").innerHTML=
+`
+Cycle ${localCycle}<br>
+${pad(localHour)}:${pad(localMinute)}:${pad(localSecond)}
+`;
 
-    ${hour}:${String(minute).padStart(2,"0")}:${String(second).padStart(2,"0")}
-    `;
 
-    document.getElementById("earth").innerHTML =
 
-    `Earth time:<br>${now.toUTCString()}`;
+    //=====================
+    // UNIVERSAL
+    //=====================
+
+    let universalSeconds =
+        totalSeconds%UNIVERSAL_CYCLE_SECONDS;
+
+    const universalCycle =
+        Math.floor(totalSeconds/UNIVERSAL_CYCLE_SECONDS)+1;
+
+    const universalHour =
+        Math.floor(universalSeconds/SECONDS_PER_HOUR);
+
+    universalSeconds%=SECONDS_PER_HOUR;
+
+    const universalMinute =
+        Math.floor(universalSeconds/SECONDS_PER_MINUTE);
+
+    const universalSecond =
+        universalSeconds%SECONDS_PER_MINUTE;
+
+    document.getElementById("universal").innerHTML=
+`
+Cycle ${universalCycle}<br>
+${pad(universalHour)}:${pad(universalMinute)}:${pad(universalSecond)}
+`;
+
+
+
+    //=====================
+    // Moscow Time
+    //=====================
+
+    const earthTime =
+        now.toLocaleString("en-GB",{
+            timeZone:"Europe/Moscow",
+            year:"numeric",
+            month:"long",
+            day:"numeric",
+            hour:"2-digit",
+            minute:"2-digit",
+            second:"2-digit"
+        });
+
+    document.getElementById("earth").innerHTML=
+earthTime+" MSK";
 
 }
 
-updateClock();
+update();
 
-setInterval(updateClock,1000);
+setInterval(update,1000);
 
 </script>
 
